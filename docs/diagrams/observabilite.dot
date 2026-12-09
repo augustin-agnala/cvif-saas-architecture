@@ -1,0 +1,36 @@
+// Observabilité de CVif. Générique : ni adresse, ni chemin, ni nom de secret.
+digraph obs {
+  graph [rankdir=LR, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.3, ranksep=0.55,
+         splines=spline, pad=0.3,
+         label="Observabilité : une pile séparée, qui surveille les trois environnements",
+         labelloc=t, fontcolor="#334155"];
+  node  [shape=box, style="rounded,filled", fontname="Inter", fontsize=12, color="#334155",
+         fillcolor="#F1F5F9", penwidth=1.1, margin="0.14,0.07"];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=10, fontcolor="#334155"];
+
+  subgraph cluster_env {
+    label="dev, staging, prod"; labelloc=b; fontsize=12; fontcolor="#334155";
+    color="#94A3B8"; penwidth=1; style="rounded"; margin=12;
+    svc [label="Conteneurs\nde l'application"];
+    px  [label="Proxy\njournal d'accès"];
+  }
+
+  subgraph cluster_obs {
+    label="Pile d'observabilité (réseau Docker dédié)"; labelloc=b; fontsize=12; fontcolor="#334155";
+    color="#94A3B8"; penwidth=1; style="rounded"; margin=12;
+    alloy [label="Alloy\ncollecte des journaux"];
+    loki [label="Loki\njournaux"];
+    prom [label="Prometheus\nmétriques, exportateurs,\nsondes externes"];
+    am [label="Alertmanager\nalertes : service coupé, erreurs 5xx,\nlatence, disque, sauvegarde,\nbudget IA", fillcolor="#FEF3C7"];
+    gt [label="GlitchTip\nerreurs serveur et navigateur\n(données personnelles filtrées)"];
+    gr [label="Grafana\ntableaux de bord", fillcolor="#E0F2FE"];
+  }
+
+  adm [label="Interface d'administration\nalertes tracées dans le journal d'audit", fillcolor="#DCFCE7"];
+
+  svc -> alloy; px -> alloy; alloy -> loki;
+  svc -> prom;
+  svc -> gt;
+  prom -> am [label=" alertes"]; am -> adm [label=" webhook"];
+  loki -> gr; prom -> gr;
+}

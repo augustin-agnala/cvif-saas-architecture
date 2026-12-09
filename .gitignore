@@ -1,0 +1,7 @@
+# Rendus temporaires
+*.png.tmp
+
+# Jamais versionnés
+.env
+*.age
+*.key
